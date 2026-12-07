@@ -32,15 +32,23 @@ jobs:
       content_changed: ${{ steps.hash_check.outputs.cache-hit != 'true' }}
 
     steps:
-    - name: Install CLI Dependencies
-      run: |
-        dnf -y install rpm-build git copr-cli jq
-        git config --global --add safe.directory "$GITHUB_WORKSPACE"
-
     - name: Check out repository
       uses: actions/checkout@v7
       with:
         fetch-depth: 0 # Fetch all history for accurate versioning
+
+    - name: Cache DNF dependencies
+      uses: actions/cache@v4
+      with:
+        path: /var/cache/dnf
+        key: ${{ runner.os }}-dnf-${{ hashFiles('.github/workflows/fedora.yml') }}
+        restore-keys: |
+          ${{ runner.os }}-dnf-
+
+    - name: Install CLI Dependencies
+      run: |
+        dnf -y install rpm-build git copr-cli jq
+        git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
     - name: Fetch Build Versions
       id: version
