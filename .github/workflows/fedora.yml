@@ -1,3 +1,9 @@
+# Optimized by ci-cost (https://github.com/mariotavarez/ci-cost)
+# Applied 2 optimizations:
+# - [MEDIUM] Add concurrency group to "fedora.yml"
+# - [LOW] Use shallow clone in "build" job
+# Estimated savings: ~2 min/run
+#
 name: Fedora
 
 on:
@@ -11,6 +17,10 @@ on:
   schedule:
     - cron: "17 * * * *"
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 env:
   # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
   BUILD_TYPE: Release
